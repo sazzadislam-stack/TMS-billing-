@@ -1,1 +1,1039 @@
+Here is the full updated code with all three changes applied:
 
+1.  **Font changed to Lexend** as the primary font (keeping Noto Sans Bengali as a fallback for Bengali text).
+2.  **"Status"** renamed to **"Trip Status"** in billing tables; **"Total Payable Amount"** renamed to **"Total Billed Amount"** in Vendor Performance.
+3.  **Logo updated** to the generated red truck icon.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truck Lagbe - Billing</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lexend@5.0.18/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-bengali@5.0.19/index.css">
+<style>
+  * { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+  }
+  body { 
+    font-family: "Lexend", "Noto Sans Bengali", sans-serif;
+    font-feature-settings: "tnum";
+    font-size: 14px;
+    font-variant-alternates: normal;
+    font-variant-caps: normal;
+    font-variant-east-asian: normal;
+    font-variant-emoji: normal;
+    font-variant-ligatures: normal;
+    font-variant-numeric: tabular-nums;
+    background: #f5f6f8; 
+    color: #1a1a2e; 
+  }
+
+  /* Top Header */
+  .top-header {
+    background: #fff;
+    border-bottom: 1px solid #e8e8e8;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .top-header-left { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; }
+  .logo img { width: 100%; height: 100%; object-fit: cover; }
+  .brand-name { font-size: 18px; font-weight: 700; color: #1a1a2e; }
+  .beta-tag { background: #e63946; color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+  .for-text { color: #666; font-size: 14px; }
+  .company-name { font-weight: 600; color: #1a1a2e; }
+  .top-header-right { display: flex; align-items: center; gap: 16px; }
+  .feedback-btn { padding: 8px 20px; border: 1px solid #ddd; border-radius: 6px; background: #fff; cursor: pointer; font-size: 14px; font-weight: 500; }
+  .feedback-btn:hover { background: #f5f5f5; }
+  .notif-icon { font-size: 20px; cursor: pointer; position: relative; }
+  .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: #e63946; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; }
+  .user-name { font-weight: 600; font-size: 14px; }
+
+  /* Layout */
+  .layout { display: flex; min-height: calc(100vh - 61px); }
+
+  /* Sidebar */
+  .sidebar {
+    width: 240px;
+    background: #fff;
+    border-right: 1px solid #e8e8e8;
+    padding: 16px 0;
+    flex-shrink: 0;
+    transition: width 0.3s;
+  }
+  .sidebar.collapsed { width: 60px; }
+  .sidebar.collapsed .nav-text, .sidebar.collapsed .nav-arrow, .sidebar.collapsed .submenu { display: none; }
+  .sidebar.collapsed .nav-item { justify-content: center; padding: 12px 0; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    cursor: pointer;
+    gap: 12px;
+    color: #444;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { background: #f9f9f9; }
+  .nav-item.active { color: #e63946; background: #fff5f5; border-left-color: #e63946; }
+  .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .nav-text { flex: 1; }
+  .nav-arrow { font-size: 12px; color: #999; }
+  .submenu { padding-left: 20px; }
+  .submenu .nav-item { padding: 10px 20px; font-size: 13px; }
+  .coming-badge { background: #e8f4fd; color: #2196F3; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; margin-left: 4px; }
+
+  /* Main Content */
+  .main-content { flex: 1; padding: 24px 32px; overflow-x: auto; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 2px solid #e8e8e8; }
+  .tab {
+    padding: 12px 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    color: #666;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .tab.active { color: #e63946; border-bottom-color: #e63946; }
+  .tab:hover { color: #e63946; }
+
+  /* Filter Bar */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-select, .filter-input {
+    padding: 8px 14px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+    color: #666;
+    min-width: 160px;
+    outline: none;
+  }
+  .filter-select:focus, .filter-input:focus { border-color: #e63946; }
+  .date-range { display: flex; align-items: center; gap: 8px; }
+  .date-range input { padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; outline: none; }
+  .date-range input:focus { border-color: #e63946; }
+  .filter-icons { display: flex; gap: 8px; }
+  .filter-icon-btn { width: 36px; height: 36px; border: 1px solid #ddd; border-radius: 6px; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .filter-icon-btn:hover { background: #f5f5f5; }
+  .apply-btn { margin-left: auto; padding: 8px 24px; background: #e63946; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .apply-btn:hover { background: #c62828; }
+
+  /* Metrics Cards */
+  .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .metric-card {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 10px;
+    padding: 20px;
+    transition: all 0.2s;
+  }
+  .metric-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .metric-label { font-size: 13px; color: #888; margin-bottom: 8px; font-weight: 500; }
+  .metric-value { font-size: 28px; font-weight: 700; color: #1a1a2e; }
+  .metric-sub { font-size: 12px; color: #888; margin-top: 4px; }
+  .metric-value.pending { color: #f57c00; }
+  .metric-value.paid { color: #2e7d32; }
+  .metric-value.total { color: #1565c0; }
+
+  /* Table */
+  .table-container { background: #fff; border: 1px solid #e8e8e8; border-radius: 10px; overflow: hidden; margin-bottom: 24px; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+  thead th {
+    background: #fafafa;
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+    color: #555;
+    border-bottom: 1px solid #e8e8e8;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead th:hover { background: #f0f0f0; }
+  thead th .sort-icon { margin-left: 4px; font-size: 10px; color: #bbb; }
+  thead th.sorted .sort-icon { color: #e63946; }
+  tbody td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+    color: #333;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  tbody tr:hover { background: #fafafa; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .order-cell { font-weight: 700; color: #1a1a2e; display: flex; align-items: center; gap: 6px; }
+  .order-badge { background: #e8f4fd; color: #2196F3; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+  .trip-id { font-weight: 700; color: #1a1a2e; }
+  .location { color: #444; }
+  .truck-id { background: #f0f0f0; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; color: #555; }
+  .payable-amount { font-weight: 700; color: #1a1a2e; font-size: 14px; }
+
+  .status-badge {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+  }
+  .status-pending { background: #fff3e0; color: #e65100; }
+  .status-paid { background: #e8f5e9; color: #2e7d32; }
+  .status-accepted { background: #f57c00; color: #fff; }
+
+  /* Trip Category Badge */
+  .category-badge {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .category-cash { 
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); 
+    color: #1b5e20; 
+    border: 1px solid #a5d6a7;
+  }
+  .category-credit { 
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); 
+    color: #bf360c; 
+    border: 1px solid #ffcc80;
+  }
+
+  /* Payment Terms Badge */
+  .payment-badge {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .payment-cash { 
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); 
+    color: #0d47a1; 
+    border: 1px solid #90caf9;
+  }
+  .payment-mfs { 
+    background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%); 
+    color: #6a1b9a; 
+    border: 1px solid #ce93d8;
+  }
+  .payment-bank { 
+    background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%); 
+    color: #004d40; 
+    border: 1px solid #80cbc4;
+  }
+
+  /* Inline Payment Dropdown */
+  .payment-select-wrapper {
+    position: relative;
+    display: inline-block;
+  }
+  .payment-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding: 5px 28px 5px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    outline: none;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    font-family: inherit;
+    min-width: 90px;
+  }
+  .payment-select:hover {
+    filter: brightness(0.95);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+  .payment-select:focus {
+    box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.3);
+  }
+  .payment-select.payment-cash { 
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); 
+    color: #0d47a1; 
+    border-color: #90caf9;
+  }
+  .payment-select.payment-mfs { 
+    background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%); 
+    color: #6a1b9a; 
+    border-color: #ce93d8;
+  }
+  .payment-select.payment-bank { 
+    background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%); 
+    color: #004d40; 
+    border-color: #80cbc4;
+  }
+  .payment-select-wrapper::after {
+    content: '▾';
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    pointer-events: none;
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  .mark-paid-btn {
+    padding: 6px 16px;
+    background: #2e7d32;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+  .mark-paid-btn:hover { background: #1b5e20; }
+  .mark-paid-btn:disabled { background: #ccc; cursor: not-allowed; }
+  .paid-label { color: #2e7d32; font-weight: 600; font-size: 13px; }
+
+  /* Vendor Performance Section */
+  .section-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; color: #1a1a2e; }
+  .vp-table-container { background: #fff; border: 1px solid #e8e8e8; border-radius: 10px; overflow: hidden; }
+  .vp-table-container table { width: 100%; min-width: 1000px; }
+  .vp-table-container thead th { background: #fafafa; padding: 14px 16px; text-align: left; font-weight: 600; font-size: 13px; color: #555; border-bottom: 1px solid #e8e8e8; }
+  .vp-table-container tbody td { padding: 14px 16px; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+  .vp-table-container tbody tr:hover { background: #fafafa; }
+  .amount-cell { font-weight: 600; }
+  .amount-received { color: #2e7d32; }
+  .amount-payable { color: #e65100; }
+  .vendor-name { font-weight: 600; }
+
+  /* Pagination */
+  .pagination { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 16px; }
+  .page-btn {
+    width: 36px; height: 36px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .page-btn:hover { background: #f5f5f5; }
+  .page-btn.active { background: #e63946; color: #fff; border-color: #e63946; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #2e7d32;
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 1000;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 12px;
+    padding: 32px;
+    max-width: 440px;
+    width: 90%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  }
+  .modal h3 { font-size: 18px; margin-bottom: 12px; }
+  .modal p { color: #666; margin-bottom: 24px; font-size: 14px; }
+  .modal-actions { display: flex; gap: 12px; justify-content: flex-end; }
+  .modal-btn {
+    padding: 10px 24px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .modal-btn.cancel { background: #f0f0f0; color: #333; }
+  .modal-btn.confirm { background: #2e7d32; color: #fff; }
+  .modal-btn.confirm:hover { background: #1b5e20; }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .metrics-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .metrics-row { grid-template-columns: 1fr; }
+    .main-content { padding: 16px; }
+  }
+
+  .hidden { display: none !important; }
+
+  .filter-status { display: flex; gap: 8px; margin-left: 8px; }
+  .status-filter-btn {
+    padding: 6px 14px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .status-filter-btn.active { background: #e63946; color: #fff; border-color: #e63946; }
+  .status-filter-btn:hover { border-color: #e63946; }
+
+  .export-btn {
+    padding: 8px 18px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .export-btn:hover { background: #f5f5f5; border-color: #e63946; }
+</style>
+</head>
+<body>
+
+<!-- Top Header -->
+<div class="top-header">
+  <div class="top-header-left">
+    <div class="logo">
+      <img src="https://v3b.fal.media/files/b/0aa4172a/rrup085dhUHQV_QzQg9Uu_V2lK8XJF.png" alt="Truck Lagbe Logo">
+    </div>
+    <span class="brand-name">Truck Lagbe</span>
+    <span class="beta-tag">BETA</span>
+    <span class="for-text">for</span>
+    <span class="company-name">Tanveer Food Limited [TMS]</span>
+  </div>
+  <div class="top-header-right">
+    <button class="feedback-btn">Feedback</button>
+    <span class="notif-icon">🔔</span>
+    <div class="user-profile">
+      <div class="user-avatar">TL</div>
+      <span class="user-name">TL Support</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="nav-item" onclick="navigateTo('dashboard', this)">
+      <span class="nav-icon">📊</span>
+      <span class="nav-text">Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="navigateTo('reports', this)">
+      <span class="nav-icon">📝</span>
+      <span class="nav-text">Reports</span>
+    </div>
+    <div class="nav-item" onclick="navigateTo('create-trip', this)">
+      <span class="nav-icon">➕</span>
+      <span class="nav-text">Create Trip</span>
+    </div>
+    <div class="nav-item" onclick="navigateTo('my-trips', this)">
+      <span class="nav-icon">🕐</span>
+      <span class="nav-text">My Trips</span>
+    </div>
+    <div class="nav-item" onclick="toggleSubmenu('vendor-sub', this)">
+      <span class="nav-icon">👥</span>
+      <span class="nav-text">Vendor Management</span>
+      <span class="nav-arrow" id="vendor-arrow">▼</span>
+    </div>
+    <div class="submenu" id="vendor-sub">
+      <div class="nav-item" onclick="navigateTo('my-vendors', this)">
+        <span class="nav-text">My Vendors</span>
+      </div>
+      <div class="nav-item" onclick="navigateTo('vendor-performance', this)">
+        <span class="nav-text">Vendor Performance</span>
+      </div>
+    </div>
+    <div class="nav-item active" onclick="navigateTo('billing', this)">
+      <span class="nav-icon">💰</span>
+      <span class="nav-text">Billing</span>
+      <span class="coming-badge">New</span>
+    </div>
+    <div class="nav-item" onclick="navigateTo('fleet', this)">
+      <span class="nav-icon">🚛</span>
+      <span class="nav-text">Fleet Management</span>
+    </div>
+    <div class="nav-item" onclick="toggleSubmenu('settings-sub', this)">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-text">Settings</span>
+      <span class="nav-arrow">▼</span>
+    </div>
+    <div class="submenu hidden" id="settings-sub">
+      <div class="nav-item"><span class="nav-text">Profile</span></div>
+      <div class="nav-item"><span class="nav-text">Preferences</span></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <!-- Billing Page -->
+    <div id="page-billing">
+      <div class="tabs">
+        <div class="tab active" data-tab="current-billing" onclick="switchTab('current-billing')">Current Billing</div>
+        <div class="tab" data-tab="billing-history" onclick="switchTab('billing-history')">Billing History</div>
+        <div class="tab" data-tab="vendor-performance" onclick="switchTab('vendor-performance')">Vendor Performance</div>
+      </div>
+
+      <!-- Current Billing Tab -->
+      <div id="tab-current-billing">
+        <!-- Metrics -->
+        <div class="metrics-row">
+          <div class="metric-card">
+            <div class="metric-label">Total Payable Amount</div>
+            <div class="metric-value total" id="metric-total">৳ 0</div>
+            <div class="metric-sub">All trips combined</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Pending Payments</div>
+            <div class="metric-value pending" id="metric-pending">৳ 0</div>
+            <div class="metric-sub" id="metric-pending-count">0 trips pending</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Paid Amount</div>
+            <div class="metric-value paid" id="metric-paid">৳ 0</div>
+            <div class="metric-sub" id="metric-paid-count">0 trips paid</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Total Trips</div>
+            <div class="metric-value" id="metric-trips">0</div>
+            <div class="metric-sub">This billing cycle</div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+          <select class="filter-select" id="filter-load">
+            <option value="">Load Location</option>
+            <option value="RAJAPUR, BOGURA">RAJAPUR, BOGURA</option>
+            <option value="DHAKA">DHAKA</option>
+          </select>
+          <select class="filter-select" id="filter-unload">
+            <option value="">Unload Location</option>
+            <option value="DIARA, NARSINGDI">DIARA, NARSINGDI</option>
+            <option value="SABUJOBAG, DHAKA">SABUJOBAG, DHAKA</option>
+            <option value="KHILGAON, DHAKA">KHILGAON, DHAKA</option>
+            <option value="MOHAMMADPUR, DHAKA">MOHAMMADPUR, DHAKA</option>
+            <option value="FATEHPUR, NARAYANGANJ">FATEHPUR, NARAYANGANJ</option>
+            <option value="BADDA, DHAKA">BADDA, DHAKA</option>
+            <option value="SREEPUR, GAZIPUR">SREEPUR, GAZIPUR</option>
+            <option value="ARICHPUR, GAZIPUR">ARICHPUR, GAZIPUR</option>
+          </select>
+          <select class="filter-select" id="filter-category">
+            <option value="">Trip Category</option>
+            <option value="Cash">Cash Trip</option>
+            <option value="Credit">Credit Trip</option>
+          </select>
+          <select class="filter-select" id="filter-payment">
+            <option value="">Payment Terms</option>
+            <option value="Cash">Cash</option>
+            <option value="MFS">MFS</option>
+            <option value="Bank">Bank</option>
+          </select>
+          <div class="date-range">
+            <input type="date" id="filter-start" value="2026-06-08">
+            <span>→</span>
+            <input type="date" id="filter-end" value="2026-06-11">
+          </div>
+          <div class="filter-icons">
+            <button class="filter-icon-btn" title="Filter">🔍</button>
+            <button class="filter-icon-btn" title="Settings">⚙️</button>
+            <button class="filter-icon-btn" title="More">⋮</button>
+          </div>
+          <div class="filter-status">
+            <button class="status-filter-btn active" data-filter="all" onclick="filterByStatus('all')">All</button>
+            <button class="status-filter-btn" data-filter="Pending" onclick="filterByStatus('Pending')">Pending</button>
+            <button class="status-filter-btn" data-filter="Paid" onclick="filterByStatus('Paid')">Paid</button>
+          </div>
+          <button class="export-btn" onclick="exportBilling()">📥 Export</button>
+          <button class="apply-btn" onclick="applyFilters()">Apply</button>
+        </div>
+
+        <!-- Billing Table -->
+        <div class="table-container">
+          <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th onclick="sortTable('order')">Order <span class="sort-icon">▼</span></th>
+                <th onclick="sortTable('trip')">Trip <span class="sort-icon">▼</span></th>
+                <th onclick="sortTable('schedule')">Schedule <span class="sort-icon">▼</span></th>
+                <th>Load</th>
+                <th>Unload</th>
+                <th>Truck</th>
+                <th onclick="sortTable('category')">Trip Category <span class="sort-icon">▼</span></th>
+                <th onclick="sortTable('payment')">Payment Terms <span class="sort-icon">▼</span></th>
+                <th onclick="sortTable('payable')">Payable Amount <span class="sort-icon">▼</span></th>
+                <th onclick="sortTable('status')">Trip Status <span class="sort-icon">▼</span></th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="billing-tbody">
+            </tbody>
+          </table>
+          </div>
+          <div class="pagination">
+            <button class="page-btn" onclick="changePage(-1)">‹</button>
+            <button class="page-btn active" id="page-num">1</button>
+            <button class="page-btn" onclick="changePage(1)">›</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Billing History Tab -->
+      <div id="tab-billing-history" class="hidden">
+        <div class="filter-bar">
+          <select class="filter-select">
+            <option value="">Load Location</option>
+            <option>RAJAPUR, BOGURA</option>
+          </select>
+          <select class="filter-select">
+            <option value="">Unload Location</option>
+          </select>
+          <select class="filter-select">
+            <option value="">Trip Category</option>
+            <option value="Cash">Cash Trip</option>
+            <option value="Credit">Credit Trip</option>
+          </select>
+          <select class="filter-select">
+            <option value="">Payment Terms</option>
+            <option value="Cash">Cash</option>
+            <option value="MFS">MFS</option>
+            <option value="Bank">Bank</option>
+          </select>
+          <div class="date-range">
+            <input type="date" value="2026-05-01">
+            <span>→</span>
+            <input type="date" value="2026-06-07">
+          </div>
+          <button class="export-btn" onclick="exportBilling()">📥 Export</button>
+          <button class="apply-btn">Apply</button>
+        </div>
+        <div class="table-container">
+          <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Trip</th>
+                <th>Schedule</th>
+                <th>Load</th>
+                <th>Unload</th>
+                <th>Truck</th>
+                <th>Trip Category</th>
+                <th>Payment Terms</th>
+                <th>Payable Amount</th>
+                <th>Trip Status</th>
+                <th>Paid Date</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vendor Performance Tab -->
+      <div id="tab-vendor-performance" class="hidden">
+        <h2 class="section-title">Vendor Performance</h2>
+        <div class="vp-table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Vendors</th>
+                <th onclick="sortVP('bided')">Total Bided <span class="sort-icon">▼</span></th>
+                <th onclick="sortVP('response')">Avg. Response Time <span class="sort-icon">▼</span></th>
+                <th onclick="sortVP('completed')">Trip Completed <span class="sort-icon">▼</span></th>
+                <th onclick="sortVP('provided')">Truck Provided <span class="sort-icon">▼</span></th>
+                <th onclick="sortVP('payable')">Total Billed Amount <span class="sort-icon">▼</span></th>
+                <th onclick="sortVP('received')">Total Amount Received <span class="sort-icon">▼</span></th>
+                <th>Outstanding</th>
+              </tr>
+            </thead>
+            <tbody id="vp-tbody">
+            </tbody>
+          </table>
+          <div class="pagination">
+            <button class="page-btn">‹</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other pages placeholder -->
+    <div id="page-other" class="hidden">
+      <h2 class="section-title" id="other-page-title">Page</h2>
+      <p style="color:#888; margin-top:12px;">This section is under development.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <h3>Mark as Paid?</h3>
+    <p id="modal-text">Are you sure you want to mark this trip as paid? This action will update the billing status and dashboard metrics.</p>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn confirm" id="modal-confirm-btn" onclick="confirmMarkPaid()">Confirm Paid</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✅ Payment marked as paid successfully!</div>
+
+<script>
+// Billing Data with Trip Category and Payment Terms
+let billingData = [
+  { order: 'P006000', trip: 'K313423', schedule: '8 Jun 05:00 PM', load: 'RAJAPUR, BOGURA', unload: 'DIARA, NARSINGDI', truck: '15T20FO', category: 'Cash', payment: 'Cash', payable: 18500, status: 'Pending', vendor: 'শ্যামলিমা লিমিটেড' },
+  { order: 'P006007', trip: 'K313438', schedule: '8 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'SABUJOBAG, DHAKA', truck: '15T20FO', category: 'Credit', payment: 'Bank', payable: 15200, status: 'Pending', vendor: 'মোকাম লিমিটেড' },
+  { order: 'P006008', trip: 'K313439', schedule: '8 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'KHILGAON, DHAKA', truck: '15T20FO', category: 'Cash', payment: 'MFS', payable: 14800, status: 'Paid', paidDate: '10 Jun 2026', vendor: 'Unique Trading' },
+  { order: 'P006009', trip: 'K313440', schedule: '8 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'SABUJOBAG, DHAKA', truck: '15T20FO', category: 'Credit', payment: 'Bank', payable: 15200, status: 'Pending', vendor: 'মোকাম লিমিটেড' },
+  { order: 'P006010', trip: 'K313442', schedule: '8 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'MOHAMMADPUR, DHAKA', truck: '15T20FO', category: 'Cash', payment: 'Cash', payable: 16000, status: 'Pending', vendor: 'শ্যামলিমা লিমিটেড' },
+  { order: 'P006017', trip: 'K313680', schedule: '9 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'FATEHPUR, NARAYANGANJ', truck: '15T20FO', category: 'Credit', payment: 'MFS', payable: 17500, status: 'Pending', vendor: 'টি.এল ট্রান্সপোর্ট' },
+  { order: 'P006024', trip: 'K313696', schedule: '9 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'MOHAMMADPUR, DHAKA', truck: '15T20FO', category: 'Cash', payment: 'Bank', payable: 16000, status: 'Paid', paidDate: '11 Jun 2026', vendor: 'এ জে আর ট্রান্সপোর্ট' },
+  { order: 'P006025', trip: 'K313697', schedule: '9 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'SABUJOBAG, DHAKA', truck: '15T20FO', category: 'Credit', payment: 'Cash', payable: 15200, status: 'Pending', vendor: 'মোকাম লিমিটেড' },
+  { order: 'P006026', trip: 'K313698', schedule: '9 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'BADDA, DHAKA', truck: '15T20FO', category: 'Cash', payment: 'MFS', payable: 14500, status: 'Pending', vendor: 'Unique Trading' },
+  { order: 'P006035', trip: 'K313904', schedule: '10 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'FATEHPUR, NARAYANGANJ', truck: '15T20FO', category: 'Credit', payment: 'Bank', payable: 17500, status: 'Pending', vendor: 'শ্যামলিমা লিমিটেড' },
+  { order: 'P006038', trip: 'K313907', schedule: '10 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'SREEPUR, GAZIPUR', truck: '15T20FO', category: 'Cash', payment: 'Cash', payable: 19200, status: 'Pending', vendor: 'আম্মাজান এন্টারপ্রাইজ' },
+  { order: 'P006039', trip: 'K313908', schedule: '10 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'ARICHPUR, GAZIPUR', truck: '15T20FO', category: 'Credit', payment: 'MFS', payable: 20100, status: 'Pending', vendor: 'খাজা গরীবে নেওয়াজ ট্রান্সপোর্ট' },
+];
+
+let historyData = [
+  { order: 'P005990', trip: 'K313400', schedule: '5 Jun 04:00 PM', load: 'RAJAPUR, BOGURA', unload: 'SABUJOBAG, DHAKA', truck: '15T20FO', category: 'Cash', payment: 'Cash', payable: 15200, status: 'Paid', paidDate: '7 Jun 2026', vendor: 'মোকাম লিমিটেড' },
+  { order: 'P005985', trip: 'K313395', schedule: '4 Jun 03:00 PM', load: 'RAJAPUR, BOGURA', unload: 'KHILGAON, DHAKA', truck: '15T20FO', category: 'Credit', payment: 'Bank', payable: 14800, status: 'Paid', paidDate: '6 Jun 2026', vendor: 'Unique Trading' },
+  { order: 'P005980', trip: 'K313390', schedule: '3 Jun 05:00 PM', load: 'RAJAPUR, BOGURA', unload: 'MOHAMMADPUR, DHAKA', truck: '15T20FO', category: 'Cash', payment: 'MFS', payable: 16000, status: 'Paid', paidDate: '5 Jun 2026', vendor: 'শ্যামলিমা লিমিটেড' },
+  { order: 'P005975', trip: 'K313385', schedule: '2 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'DIARA, NARSINGDI', truck: '15T20FO', category: 'Credit', payment: 'Bank', payable: 18500, status: 'Paid', paidDate: '4 Jun 2026', vendor: 'শ্যামলিমা লিমিটেড' },
+  { order: 'P005970', trip: 'K313380', schedule: '1 Jun 04:00 PM', load: 'RAJAPUR, BOGURA', unload: 'BADDA, DHAKA', truck: '15T20FO', category: 'Cash', payment: 'Cash', payable: 14500, status: 'Paid', paidDate: '3 Jun 2026', vendor: 'এ জে আর ট্রান্সপোর্ট' },
+];
+
+let vendorPerformanceData = [
+  { name: 'শ্যামলিমা লিমিটেড', bided: 1465, response: '1h 2m', completed: 517, provided: 517, payable: 2450000, received: 2180000 },
+  { name: 'মোকাম লিমিটেড', bided: 1127, response: '16m', completed: 534, provided: 539, payable: 1890000, received: 1750000 },
+  { name: 'Unique Trading', bided: 1077, response: '27m', completed: 474, provided: 479, payable: 1650000, received: 1520000 },
+  { name: 'আম্মাজান এন্টারপ্রাইজ', bided: 34, response: '49m', completed: 0, provided: 0, payable: 0, received: 0 },
+  { name: 'টি.এল ট্রান্সপোর্ট', bided: 22, response: '45m', completed: 5, provided: 5, payable: 87500, received: 45000 },
+  { name: 'এ জে আর ট্রান্সপোর্ট', bided: 22, response: '44m', completed: 15, provided: 15, payable: 240000, received: 240000 },
+  { name: 'খাজা গরীবে নেওয়াজ ট্রান্সপোর্ট', bided: 1, response: '2h 59m', completed: 0, provided: 0, payable: 0, received: 0 },
+  { name: 'M/S MANIK TRANSPORT AGENCY', bided: 1, response: '1h 39m', completed: 0, provided: 1, payable: 15000, received: 0 },
+];
+
+let currentFilter = 'all';
+let selectedOrder = null;
+let currentPage = 1;
+
+function formatAmount(amount) {
+  return '৳ ' + amount.toLocaleString('en-BD');
+}
+
+function renderCategoryBadge(category) {
+  if (category === 'Cash') {
+    return `<span class="category-badge category-cash">💵 Cash Trip</span>`;
+  } else {
+    return `<span class="category-badge category-credit">📋 Credit Trip</span>`;
+  }
+}
+
+function renderPaymentDropdown(order, payment) {
+  const cls = payment === 'Cash' ? 'payment-cash' : payment === 'MFS' ? 'payment-mfs' : 'payment-bank';
+  return `
+    <div class="payment-select-wrapper">
+      <select class="payment-select ${cls}" onchange="changePaymentTerms('${order}', this.value, this)">
+        <option value="Cash" ${payment === 'Cash' ? 'selected' : ''}>💵 Cash</option>
+        <option value="MFS" ${payment === 'MFS' ? 'selected' : ''}>📱 MFS</option>
+        <option value="Bank" ${payment === 'Bank' ? 'selected' : ''}>🏦 Bank</option>
+      </select>
+    </div>
+  `;
+}
+
+function changePaymentTerms(order, newValue, selectEl) {
+  const item = billingData.find(d => d.order === order);
+  if (item) {
+    const oldValue = item.payment;
+    item.payment = newValue;
+    selectEl.className = 'payment-select payment-' + newValue.toLowerCase();
+    showToast(`✅ Payment terms for ${item.trip} changed from ${oldValue} → ${newValue}`);
+  }
+}
+
+function renderBillingTable() {
+  const tbody = document.getElementById('billing-tbody');
+  let filtered = billingData;
+  if (currentFilter !== 'all') {
+    filtered = billingData.filter(d => d.status === currentFilter);
+  }
+
+  tbody.innerHTML = filtered.map(d => `
+    <tr>
+      <td><div class="order-cell">${d.order} <span class="order-badge">1</span></div></td>
+      <td><span class="trip-id">${d.trip}</span></td>
+      <td>${d.schedule}</td>
+      <td class="location">${d.load}</td>
+      <td class="location">${d.unload}</td>
+      <td><span class="truck-id">${d.truck}</span></td>
+      <td>${renderCategoryBadge(d.category)}</td>
+      <td>${renderPaymentDropdown(d.order, d.payment)}</td>
+      <td class="payable-amount">${formatAmount(d.payable)}</td>
+      <td><span class="status-badge ${d.status === 'Pending' ? 'status-pending' : 'status-paid'}">${d.status}</span></td>
+      <td>${d.status === 'Pending' 
+        ? `<button class="mark-paid-btn" onclick="openModal('${d.order}', '${d.trip}', ${d.payable})">Mark as Paid</button>` 
+        : `<span class="paid-label">✓ Paid</span>`}</td>
+    </tr>
+  `).join('');
+
+  updateMetrics();
+}
+
+function renderHistoryTable() {
+  const tbody = document.getElementById('history-tbody');
+  tbody.innerHTML = historyData.map(d => `
+    <tr>
+      <td><div class="order-cell">${d.order} <span class="order-badge">1</span></div></td>
+      <td><span class="trip-id">${d.trip}</span></td>
+      <td>${d.schedule}</td>
+      <td class="location">${d.load}</td>
+      <td class="location">${d.unload}</td>
+      <td><span class="truck-id">${d.truck}</span></td>
+      <td>${renderCategoryBadge(d.category)}</td>
+      <td><span class="payment-badge payment-${d.payment.toLowerCase()}">${d.payment === 'Cash' ? '💵' : d.payment === 'MFS' ? '📱' : '🏦'} ${d.payment}</span></td>
+      <td class="payable-amount">${formatAmount(d.payable)}</td>
+      <td><span class="status-badge status-paid">${d.status}</span></td>
+      <td>${d.paidDate}</td>
+    </tr>
+  `).join('');
+}
+
+function renderVendorPerformance() {
+  const tbody = document.getElementById('vp-tbody');
+  tbody.innerHTML = vendorPerformanceData.map(v => {
+    const outstanding = v.payable - v.received;
+    return `
+      <tr>
+        <td class="vendor-name">${v.name}</td>
+        <td>${v.bided}</td>
+        <td>${v.response}</td>
+        <td>${v.completed}</td>
+        <td>${v.provided}</td>
+        <td class="amount-cell amount-payable">${formatAmount(v.payable)}</td>
+        <td class="amount-cell amount-received">${formatAmount(v.received)}</td>
+        <td class="amount-cell" style="color: ${outstanding > 0 ? '#e65100' : '#2e7d32'}; font-weight:600;">${formatAmount(outstanding)}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function updateMetrics() {
+  const total = billingData.reduce((s, d) => s + d.payable, 0);
+  const pending = billingData.filter(d => d.status === 'Pending').reduce((s, d) => s + d.payable, 0);
+  const paid = billingData.filter(d => d.status === 'Paid').reduce((s, d) => s + d.payable, 0);
+  const pendingCount = billingData.filter(d => d.status === 'Pending').length;
+  const paidCount = billingData.filter(d => d.status === 'Paid').length;
+
+  document.getElementById('metric-total').textContent = formatAmount(total);
+  document.getElementById('metric-pending').textContent = formatAmount(pending);
+  document.getElementById('metric-pending-count').textContent = `${pendingCount} trips pending`;
+  document.getElementById('metric-paid').textContent = formatAmount(paid);
+  document.getElementById('metric-paid-count').textContent = `${paidCount} trips paid`;
+  document.getElementById('metric-trips').textContent = billingData.length;
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+  document.getElementById('tab-current-billing').classList.add('hidden');
+  document.getElementById('tab-billing-history').classList.add('hidden');
+  document.getElementById('tab-vendor-performance').classList.add('hidden');
+  document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+}
+
+function filterByStatus(status) {
+  currentFilter = status;
+  document.querySelectorAll('.status-filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-filter="${status}"]`).classList.add('active');
+  renderBillingTable();
+}
+
+function applyFilters() {
+  renderBillingTable();
+  showToast('Filters applied successfully!');
+}
+
+function openModal(order, trip, payable) {
+  selectedOrder = order;
+  document.getElementById('modal-text').textContent = `Are you sure you want to mark trip ${trip} (${order}) as paid? Amount: ${formatAmount(payable)}. This will update the billing status and dashboard metrics.`;
+  document.getElementById('confirm-modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('confirm-modal').classList.remove('show');
+  selectedOrder = null;
+}
+
+function confirmMarkPaid() {
+  const item = billingData.find(d => d.order === selectedOrder);
+  if (item) {
+    item.status = 'Paid';
+    item.paidDate = '11 Jun 2026';
+    const vendor = vendorPerformanceData.find(v => v.name === item.vendor);
+    if (vendor) {
+      vendor.received += item.payable;
+    }
+    renderBillingTable();
+    renderVendorPerformance();
+    showToast(`✅ Trip ${item.trip} marked as paid! Amount: ${formatAmount(item.payable)}`);
+  }
+  closeModal();
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function sortTable(field) {
+  billingData.sort((a, b) => {
+    if (field === 'payable') return b.payable - a.payable;
+    if (field === 'order') return a.order.localeCompare(b.order);
+    if (field === 'trip') return a.trip.localeCompare(b.trip);
+    if (field === 'schedule') return a.schedule.localeCompare(b.schedule);
+    if (field === 'status') return a.status.localeCompare(b.status);
+    if (field === 'category') return a.category.localeCompare(b.category);
+    if (field === 'payment') return a.payment.localeCompare(b.payment);
+    return 0;
+  });
+  renderBillingTable();
+}
+
+function sortVP(field) {
+  vendorPerformanceData.sort((a, b) => {
+    if (field === 'bided') return b.bided - a.bided;
+    if (field === 'completed') return b.completed - a.completed;
+    if (field === 'provided') return b.provided - a.provided;
+    if (field === 'payable') return b.payable - a.payable;
+    if (field === 'received') return b.received - a.received;
+    return 0;
+  });
+  renderVendorPerformance();
+}
+
+function changePage(dir) {
+  currentPage += dir;
+  if (currentPage < 1) currentPage = 1;
+  document.getElementById('page-num').textContent = currentPage;
+}
+
+function exportBilling() {
+  showToast('📥 Billing report exported successfully!');
+}
+
+function navigateTo(page, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  
+  if (page === 'billing') {
+    document.getElementById('page-billing').classList.remove('hidden');
+    document.getElementById('page-other').classList.add('hidden');
+  } else {
+    document.getElementById('page-billing').classList.add('hidden');
+    document.getElementById('page-other').classList.remove('hidden');
+    const titles = {
+      'dashboard': 'Dashboard',
+      'reports': 'Reports',
+      'create-trip': 'Create Trip',
+      'my-trips': 'My Trips',
+      'my-vendors': 'My Vendors',
+      'vendor-performance': 'Vendor Performance',
+      'fleet': 'Fleet Management',
+    };
+    document.getElementById('other-page-title').textContent = titles[page] || page;
+  }
+}
+
+function toggleSubmenu(id, el) {
+  const submenu = document.getElementById(id);
+  submenu.classList.toggle('hidden');
+  if (el) {
+    const arrow = el.querySelector('.nav-arrow');
+    if (arrow) {
+      arrow.textContent = submenu.classList.contains('hidden') ? '▼' : '▲';
+    }
+  }
+}
+
+// Initialize
+renderBillingTable();
+renderHistoryTable();
+renderVendorPerformance();
+</script>
+</body>
+</html>
+```
