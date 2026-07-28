@@ -1,10 +1,3 @@
-Here is the full updated code with all three changes applied:
-
-1.  **Font changed to Lexend** as the primary font (keeping Noto Sans Bengali as a fallback for Bengali text).
-2.  **"Status"** renamed to **"Trip Status"** in billing tables; **"Total Payable Amount"** renamed to **"Total Billed Amount"** in Vendor Performance.
-3.  **Logo updated** to the generated red truck icon.
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,6 +24,11 @@ Here is the full updated code with all three changes applied:
     font-variant-numeric: tabular-nums;
     background: #f5f6f8; 
     color: #1a1a2e; 
+  }
+  input, select, button, textarea {
+    font-family: inherit;
+    font-feature-settings: inherit;
+    font-variant-numeric: inherit;
   }
 
   /* Top Header */
@@ -617,16 +615,16 @@ Here is the full updated code with all three changes applied:
           <table>
             <thead>
               <tr>
-                <th onclick="sortTable('order')">Order <span class="sort-icon">▼</span></th>
-                <th onclick="sortTable('trip')">Trip <span class="sort-icon">▼</span></th>
-                <th onclick="sortTable('schedule')">Schedule <span class="sort-icon">▼</span></th>
+                <th onclick="sortTable('order', this)">Order <span class="sort-icon">⇅</span></th>
+                <th onclick="sortTable('trip', this)">Trip <span class="sort-icon">⇅</span></th>
+                <th onclick="sortTable('schedule', this)">Schedule <span class="sort-icon">⇅</span></th>
                 <th>Load</th>
                 <th>Unload</th>
                 <th>Truck</th>
-                <th onclick="sortTable('category')">Trip Category <span class="sort-icon">▼</span></th>
-                <th onclick="sortTable('payment')">Payment Terms <span class="sort-icon">▼</span></th>
-                <th onclick="sortTable('payable')">Payable Amount <span class="sort-icon">▼</span></th>
-                <th onclick="sortTable('status')">Trip Status <span class="sort-icon">▼</span></th>
+                <th onclick="sortTable('category', this)">Trip Category <span class="sort-icon">⇅</span></th>
+                <th onclick="sortTable('payment', this)">Payment Terms <span class="sort-icon">⇅</span></th>
+                <th onclick="sortTable('payable', this)">Payable Amount <span class="sort-icon">⇅</span></th>
+                <th onclick="sortTable('status', this)">Payment Status <span class="sort-icon">⇅</span></th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -685,7 +683,7 @@ Here is the full updated code with all three changes applied:
                 <th>Trip Category</th>
                 <th>Payment Terms</th>
                 <th>Payable Amount</th>
-                <th>Trip Status</th>
+                <th>Payment Status</th>
                 <th>Paid Date</th>
               </tr>
             </thead>
@@ -704,12 +702,12 @@ Here is the full updated code with all three changes applied:
             <thead>
               <tr>
                 <th>Vendors</th>
-                <th onclick="sortVP('bided')">Total Bided <span class="sort-icon">▼</span></th>
-                <th onclick="sortVP('response')">Avg. Response Time <span class="sort-icon">▼</span></th>
-                <th onclick="sortVP('completed')">Trip Completed <span class="sort-icon">▼</span></th>
-                <th onclick="sortVP('provided')">Truck Provided <span class="sort-icon">▼</span></th>
-                <th onclick="sortVP('payable')">Total Billed Amount <span class="sort-icon">▼</span></th>
-                <th onclick="sortVP('received')">Total Amount Received <span class="sort-icon">▼</span></th>
+                <th onclick="sortVP('bided', this)">Total Bided <span class="sort-icon">⇅</span></th>
+                <th onclick="sortVP('response', this)">Avg. Response Time <span class="sort-icon">⇅</span></th>
+                <th onclick="sortVP('completed', this)">Trip Completed <span class="sort-icon">⇅</span></th>
+                <th onclick="sortVP('provided', this)">Truck Provided <span class="sort-icon">⇅</span></th>
+                <th onclick="sortVP('payable', this)">Total Billed Amount <span class="sort-icon">⇅</span></th>
+                <th onclick="sortVP('received', this)">Total Amount Received <span class="sort-icon">⇅</span></th>
                 <th>Outstanding</th>
               </tr>
             </thead>
@@ -765,6 +763,9 @@ let billingData = [
   { order: 'P006039', trip: 'K313908', schedule: '10 Jun 06:00 PM', load: 'RAJAPUR, BOGURA', unload: 'ARICHPUR, GAZIPUR', truck: '15T20FO', category: 'Credit', payment: 'MFS', payable: 20100, status: 'Pending', vendor: 'খাজা গরীবে নেওয়াজ ট্রান্সপোর্ট' },
 ];
 
+const originalBillingData = [...billingData];
+let billingSortState = { field: null, direction: null };
+
 let historyData = [
   { order: 'P005990', trip: 'K313400', schedule: '5 Jun 04:00 PM', load: 'RAJAPUR, BOGURA', unload: 'SABUJOBAG, DHAKA', truck: '15T20FO', category: 'Cash', payment: 'Cash', payable: 15200, status: 'Paid', paidDate: '7 Jun 2026', vendor: 'মোকাম লিমিটেড' },
   { order: 'P005985', trip: 'K313395', schedule: '4 Jun 03:00 PM', load: 'RAJAPUR, BOGURA', unload: 'KHILGAON, DHAKA', truck: '15T20FO', category: 'Credit', payment: 'Bank', payable: 14800, status: 'Paid', paidDate: '6 Jun 2026', vendor: 'Unique Trading' },
@@ -783,6 +784,9 @@ let vendorPerformanceData = [
   { name: 'খাজা গরীবে নেওয়াজ ট্রান্সপোর্ট', bided: 1, response: '2h 59m', completed: 0, provided: 0, payable: 0, received: 0 },
   { name: 'M/S MANIK TRANSPORT AGENCY', bided: 1, response: '1h 39m', completed: 0, provided: 1, payable: 15000, received: 0 },
 ];
+
+const originalVPData = [...vendorPerformanceData];
+let vpSortState = { field: null, direction: null };
 
 let currentFilter = 'all';
 let selectedOrder = null;
@@ -959,29 +963,92 @@ function showToast(msg) {
   setTimeout(() => toast.classList.remove('show'), 3000);
 }
 
-function sortTable(field) {
-  billingData.sort((a, b) => {
-    if (field === 'payable') return b.payable - a.payable;
-    if (field === 'order') return a.order.localeCompare(b.order);
-    if (field === 'trip') return a.trip.localeCompare(b.trip);
-    if (field === 'schedule') return a.schedule.localeCompare(b.schedule);
-    if (field === 'status') return a.status.localeCompare(b.status);
-    if (field === 'category') return a.category.localeCompare(b.category);
-    if (field === 'payment') return a.payment.localeCompare(b.payment);
-    return 0;
+function sortTable(field, thElement) {
+  let nextDir;
+  if (billingSortState.field !== field) {
+    nextDir = 'asc';
+  } else if (billingSortState.direction === 'asc') {
+    nextDir = 'desc';
+  } else if (billingSortState.direction === 'desc') {
+    nextDir = null;
+  } else {
+    nextDir = 'asc';
+  }
+
+  billingSortState = nextDir ? { field, direction: nextDir } : { field: null, direction: null };
+
+  if (!nextDir) {
+    billingData = [...originalBillingData];
+  } else {
+    billingData.sort((a, b) => {
+      let cmp = 0;
+      if (field === 'payable') cmp = a.payable - b.payable;
+      else if (field === 'order') cmp = a.order.localeCompare(b.order);
+      else if (field === 'trip') cmp = a.trip.localeCompare(b.trip);
+      else if (field === 'schedule') cmp = a.schedule.localeCompare(b.schedule);
+      else if (field === 'status') cmp = a.status.localeCompare(b.status);
+      else if (field === 'category') cmp = a.category.localeCompare(b.category);
+      else if (field === 'payment') cmp = a.payment.localeCompare(b.payment);
+      return nextDir === 'asc' ? cmp : -cmp;
+    });
+  }
+
+  document.querySelectorAll('#tab-current-billing thead th').forEach(th => {
+    th.classList.remove('sorted');
+    const icon = th.querySelector('.sort-icon');
+    if (icon) icon.textContent = '⇅';
   });
+
+  if (thElement && nextDir) {
+    thElement.classList.add('sorted');
+    const icon = thElement.querySelector('.sort-icon');
+    if (icon) icon.textContent = nextDir === 'asc' ? '▲' : '▼';
+  }
+
   renderBillingTable();
 }
 
-function sortVP(field) {
-  vendorPerformanceData.sort((a, b) => {
-    if (field === 'bided') return b.bided - a.bided;
-    if (field === 'completed') return b.completed - a.completed;
-    if (field === 'provided') return b.provided - a.provided;
-    if (field === 'payable') return b.payable - a.payable;
-    if (field === 'received') return b.received - a.received;
-    return 0;
+function sortVP(field, thElement) {
+  let nextDir;
+  if (vpSortState.field !== field) {
+    nextDir = 'asc';
+  } else if (vpSortState.direction === 'asc') {
+    nextDir = 'desc';
+  } else if (vpSortState.direction === 'desc') {
+    nextDir = null;
+  } else {
+    nextDir = 'asc';
+  }
+
+  vpSortState = nextDir ? { field, direction: nextDir } : { field: null, direction: null };
+
+  if (!nextDir) {
+    vendorPerformanceData = [...originalVPData];
+  } else {
+    vendorPerformanceData.sort((a, b) => {
+      let cmp = 0;
+      if (field === 'bided') cmp = a.bided - b.bided;
+      else if (field === 'completed') cmp = a.completed - b.completed;
+      else if (field === 'provided') cmp = a.provided - b.provided;
+      else if (field === 'payable') cmp = a.payable - b.payable;
+      else if (field === 'received') cmp = a.received - b.received;
+      else if (field === 'response') cmp = a.response.localeCompare(b.response);
+      return nextDir === 'asc' ? cmp : -cmp;
+    });
+  }
+
+  document.querySelectorAll('#tab-vendor-performance thead th').forEach(th => {
+    th.classList.remove('sorted');
+    const icon = th.querySelector('.sort-icon');
+    if (icon) icon.textContent = '⇅';
   });
+
+  if (thElement && nextDir) {
+    thElement.classList.add('sorted');
+    const icon = thElement.querySelector('.sort-icon');
+    if (icon) icon.textContent = nextDir === 'asc' ? '▲' : '▼';
+  }
+
   renderVendorPerformance();
 }
 
@@ -1036,4 +1103,3 @@ renderVendorPerformance();
 </script>
 </body>
 </html>
-```
